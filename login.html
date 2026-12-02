@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TRACE — Sign in</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --trace: #0d9488; --trace-mid: #2dd4bf; }
+    body { min-height: 100vh; background: #070f14; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'DM Sans', system-ui, sans-serif; overflow-x: hidden; color: #e8f1f0; }
+    body::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: radial-gradient(ellipse 60% 50% at 20% 25%, rgba(13,148,136,.20) 0%, transparent 60%),
+                  radial-gradient(ellipse 50% 40% at 85% 75%, rgba(37,99,235,.13) 0%, transparent 60%),
+                  radial-gradient(ellipse 40% 35% at 60% 8%, rgba(45,212,191,.10) 0%, transparent 55%); }
+    .wrapper { position: relative; z-index: 1; width: 100%; max-width: 430px; padding: 1.5rem 1rem; text-align: center; }
+    .logo { display: inline-flex; align-items: center; gap: .65rem; margin-bottom: 1rem; text-decoration: none; }
+    .logo img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 0 0 1px rgba(45,212,191,.35), 0 0 28px rgba(13,148,136,.45); }
+    .logo-text { font-size: 1.7rem; font-weight: 800; letter-spacing: .16em; background: linear-gradient(118deg, #f0fdfa 0%, #99f6e4 30%, #2dd4bf 55%, #7dd3fc 80%, #f0fdfa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .welcome { font-size: .9rem; color: #94a3b8; margin-bottom: 1.1rem; }
+
+    .card { background: #0f1b22; border: 1px solid #1f3039; border-radius: 18px; padding: 1.3rem 1.25rem 1.1rem; text-align: left; box-shadow: 0 30px 70px rgba(0,0,0,.45); animation: pop .35s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #0a1419; border: 1px solid #1f3039; border-radius: 12px; padding: 3px; margin-bottom: 1.1rem; }
+    .tabs button { border: none; background: none; color: #94a3b8; padding: .5rem; border-radius: 9px; font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; }
+    .tabs button.on { background: var(--trace); color: #fff; }
+    h2 { font-size: 1.15rem; font-weight: 800; text-align: center; }
+    .sub { font-size: .78rem; color: #94a3b8; text-align: center; margin: .25rem 0 1rem; }
+    .field { margin-bottom: .75rem; }
+    .field label { display: block; font-size: .68rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .3rem; }
+    .field input { width: 100%; background: #09131a; border: 1.5px solid #2a3d47; border-radius: 10px; padding: .6rem .8rem; color: #f0f7f6; font: inherit; font-size: 16px; outline: none; transition: border-color .2s; }
+    .field input:focus { border-color: var(--trace-mid); }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 4.2rem; }
+    .pw-toggle { position: absolute; right: .75rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+    .pw-toggle:hover { color: #e2e8f0; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+    .remember { display: flex; align-items: center; gap: .6rem; margin: .1rem 0 .85rem; color: #cbd5e1; font-size: .82rem; font-weight: 600; cursor: pointer; user-select: none; position: relative; }
+    .remember input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .sw { width: 34px; height: 20px; border-radius: 99px; background: #26394380; border: 1px solid #2f4753; position: relative; flex-shrink: 0; }
+    .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #94a3b8; transition: transform .15s, background .15s; }
+    .remember input:checked + .sw { background: var(--trace); border-color: transparent; }
+    .remember input:checked + .sw::after { transform: translateX(14px); background: #fff; }
+    .remember input:focus-visible + .sw { outline: 2px solid var(--trace-mid); outline-offset: 2px; }
+    .submit { width: 100%; padding: .7rem; border: none; border-radius: 11px; background: linear-gradient(135deg, #14b8a6, #0d9488); color: #fff; font: inherit; font-size: .95rem; font-weight: 800; cursor: pointer; transition: filter .15s; }
+    .submit:hover { filter: brightness(1.1); }
+    .submit.loading { opacity: .8; pointer-events: none; }
+    .error { color: #fca5a5; font-size: .82rem; margin-top: .6rem; text-align: center; min-height: 1.2em; }
+    .demo { margin-top: 1.1rem; padding-top: .95rem; border-top: 1px dashed #26394380; }
+    .demo p { font-size: .72rem; color: #94a3b8; text-align: center; margin-bottom: .55rem; }
+    .demo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .demo-btns button { background: #0a1419; border: 1px solid #26404b; color: #d1e7e4; border-radius: 10px; padding: .5rem .4rem; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; line-height: 1.3; }
+    .demo-btns button small { display: block; font-weight: 500; color: #7a9199; font-size: .68rem; }
+    .demo-btns button:hover { border-color: var(--trace-mid); }
+    .demo .hint { margin: .65rem 0 0; }
+    .demo .hint b { color: #99f6e4; letter-spacing: .12em; }
+    .footer { margin-top: 1rem; font-size: .74rem; color: #7a9199; }
+    .footer a { color: #5eead4; text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <a class="logo" href="index.html" aria-label="TRACE home"><img src="logo.svg" alt=""/><span class="logo-text">TRACE</span></a>
+  <p class="welcome">Welcome! One account for students and instructors.</p>
+
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button type="button" id="tab-in" class="on" role="tab" aria-selected="true">Sign in</button>
+      <button type="button" id="tab-up" role="tab" aria-selected="false">Create an account</button>
+    </div>
+
+    <form id="form-in" autocomplete="on" novalidate>
+      <h2>Sign in</h2>
+      <p class="sub">Use your ID number or CTU email.</p>
+      <div class="field">
+        <label for="in-id">ID number or email</label>
+        <input id="in-id" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required/>
+      </div>
+      <div class="field">
+        <label for="in-pw">Password</label>
+        <div class="pw-wrap">
+          <input id="in-pw" name="password" type="password" autocomplete="current-password" required/>
+          <button class="pw-toggle" type="button" data-toggle="in-pw">Show</button>
+        </div>
+      </div>
+      <label class="remember"><input type="checkbox" id="in-remember"/><span class="sw" aria-hidden="true"></span><span>Remember me</span></label>
+      <button class="submit" type="submit">Sign in</button>
+      <div class="error" id="err-in" role="alert"></div>
+    </form>
+
+    <form id="form-up" autocomplete="on" novalidate hidden>
+      <h2>Create an account</h2>
+      <p class="sub">No role to pick. Create a class to teach it, or join one with a class code.</p>
+      <div class="field">
+        <label for="up-name">Full name</label>
+        <input id="up-name" name="name" type="text" autocomplete="name" required/>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="up-id">ID number</label>
+          <input id="up-id" name="idNumber" type="text" autocomplete="off" required/>
+        </div>
+        <div class="field">
+          <label for="up-email">CTU email</label>
+          <input id="up-email" name="email" type="email" placeholder="name@ctu.edu.ph" autocomplete="email" autocapitalize="none" required/>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="up-pw">Password</label>
+          <input id="up-pw" name="new-password" type="password" autocomplete="new-password" required/>
+        </div>
+        <div class="field">
+          <label for="up-pw2">Confirm password</label>
+          <input id="up-pw2" name="confirm" type="password" autocomplete="new-password" required/>
+        </div>
+      </div>
+      <button class="submit" type="submit">Create account</button>
+      <div class="error" id="err-up" role="alert"></div>
+    </form>
+
+    <div class="demo">
+      <p>Just exploring? Try a demo account (password <b style="color:#99f6e4">trace123</b>)</p>
+      <div class="demo-btns">
+        <button type="button" data-demo="ashton.notarte@ctu.edu.ph">Student<small>Ashton Notarte</small></button>
+        <button type="button" data-demo="maria.santos@ctu.edu.ph">Instructor<small>Maria Santos</small></button>
+      </div>
+      <p class="hint">Join a demo class with code <b>H7K2QM</b> after creating an account.</p>
+    </div>
+  </div>
+
+  <p class="footer"><a href="index.html">&larr; Back to home</a> &nbsp;&middot;&nbsp; &copy; 2026 TRACE</p>
+</div>
+
+<script src="store.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

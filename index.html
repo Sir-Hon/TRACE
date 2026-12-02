@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TRACE — Transparent Recording and Academic Credential Engine</title>
+  <meta name="description" content="TRACE lets students see their standing in every subject and lets instructors show exactly how each grade was computed. Every grade change is logged: who, what, when and why."/>
+  <link rel="icon" type="image/svg+xml" href="logo.svg"/>
+  <link rel="stylesheet" href="site.css"/>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="TRACE home"><img src="logo.svg" alt=""/>TRACE</a>
+    <button class="menu-btn" id="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#problem">Why TRACE</a>
+      <a href="#features">Features</a>
+      <a href="#roles">Students &amp; instructors</a>
+      <a href="#how">How it works</a>
+      <a href="#audit">Audit trail</a>
+      <a class="btn btn-line" href="login.html">Sign in</a>
+      <a class="btn btn-primary" href="login.html#signup">Create an account</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero" style="padding-bottom:5.5rem">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Transparent Recording and Academic Credential Engine</span>
+      <h1>Every grade, <em>in plain sight.</em></h1>
+      <p class="lead">TRACE shows students where they stand in every subject, and lets instructors prove exactly how each grade was computed. Every entry and change is logged: who, what, when, and why.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="login.html#signup">Create an account</a>
+        <a class="btn btn-line btn-lg" href="login.html">Sign in</a>
+      </div>
+      <p class="hero-note">Just looking? Open the portal as a <a href="login.html?demo=student">demo student</a> or a <a href="login.html?demo=instructor">demo instructor</a>.</p>
+    </div>
+
+    <div class="mockwrap" aria-hidden="true">
+      <div class="mock">
+        <div class="mock-top"><i></i><i></i><i></i><span>trace · HCI · Standing</span></div>
+        <div class="mock-card">
+          <div class="mock-head"><div><b>HCI</b><small>Human-Computer Interaction · BSIT 3A</small></div><span class="mock-pill">Borderline · 78.7%</span></div>
+          <div class="mock-body">
+            <div class="mock-row"><span>Quiz</span><div class="bar"><span style="width:88%"></span></div><b>88%</b></div>
+            <div class="mock-row"><span>Projects</span><div class="bar"><span style="width:88%"></span></div><b>88%</b></div>
+            <div class="mock-row"><span>Oral Recitation</span><div class="bar bad"><span style="width:33%"></span></div><b>33%</b></div>
+            <div class="mock-row"><span>Midterm Exam</span><div class="bar"><span style="width:85%"></span></div><b>85%</b></div>
+          </div>
+          <div class="mock-log">
+            <div class="ttl">✓ Midterm Exam corrected</div>
+            60/100 → <b>85/100</b> · Prof. Santos · <i>Reason: typo when encoding</i><br/>
+            <span class="hash">entry #93 · a3f9c2e81b</span>
+          </div>
+        </div>
+      </div>
+      <div class="float-chip fc1"><span class="dot-ok">✓</span> Log verified</div>
+      <div class="float-chip fc2"><span class="dot-ok" style="background:#dbeafe;color:#1d4ed8">!</span> Oral Recitation needs work</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="kicker">The problem</div>
+      <h2>Grades are hidden until it&rsquo;s too late to do anything about them.</h2>
+      <p>Scores live in notebooks, spreadsheets and the portal&rsquo;s end-of-term release. That leaves students guessing and instructors doubted, and it makes quiet changes impossible to prove or disprove.</p>
+    </div>
+    <div class="cards3">
+      <article class="card reveal"><div class="ico amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></div><h3>Students are in the dark</h3><p>They only see grades when the term is nearly over, so they can&rsquo;t improve a weak part or catch a mistake in time.</p></article>
+      <article class="card reveal"><div class="ico red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9.5a3 3 0 1 1 4 2.8c-.7.4-1 .8-1 1.7M12 17h.01"/></svg></div><h3>Honest instructors get doubted</h3><p>With no visible breakdown, even correct grades invite suspicion, repeated inquiries, and unfair &ldquo;low-grading&rdquo; labels.</p></article>
+      <article class="card reveal"><div class="ico violet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><h3>Changes leave no trace</h3><p>Late edits, rushed entries and informal adjustments happen without a record, so tampering can&rsquo;t be detected.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="alt">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <div class="kicker">Features</div>
+      <h2>Built so the numbers can speak for themselves.</h2>
+      <p>One login for everyone. Create a class to teach it, or join with a class code, just like Google Classroom.</p>
+    </div>
+    <div class="feat">
+      <article class="card reveal"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><div><h3>Live standing per subject</h3><p>Students see their current grade, score breakdown and weakest part in every class, any time of the term.</p></div></article>
+      <article class="card reveal"><div class="ico blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></div><div><h3>Fast grade entry &amp; bulk upload</h3><p>A spreadsheet-style gradebook with live standing preview, CSV bulk upload, and one Confirm to save.</p></div></article>
+      <article class="card reveal"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><h3>Tamper-evident audit trail</h3><p>Every grade entry and change is chained and fingerprinted. Edits outside the log are caught on verification.</p></div></article>
+      <article class="card reveal"><div class="ico violet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>Grade concerns, answered</h3><p>Students send a concern with reason and proof. Instructors approve or reject with a recorded reason.</p></div></article>
+      <article class="card reveal"><div class="ico amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div><h3>Notifications &amp; reminders</h3><p>New or changed grades, concern updates, and reminders for overdue or ungraded items, so nothing is posted late.</p></div></article>
+      <article class="card reveal"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M17 4.5a3.5 3.5 0 0 1 0 7M22 20v-1a5 5 0 0 0-3.5-4.8"/></svg></div><div><h3>One login, class codes</h3><p>No role to choose at sign-up. Teach one class and be a student in another with the same account.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section id="roles">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <div class="kicker">For everyone in the classroom</div>
+      <h2>Trust that works in both directions.</h2>
+    </div>
+    <div class="split">
+      <article class="role stu reveal">
+        <h3>For students</h3><p>Know where you stand while there&rsquo;s still time to improve.</p>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>See your grade, breakdown, and weakest part per subject</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Open the grade history to see who recorded or changed each score</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Report a wrong score with proof and track the response</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Get notified the moment a grade is posted or corrected</li>
+        </ul>
+      </article>
+      <article class="role ins reveal">
+        <h3>For instructors</h3><p>Record faster, and prove your grading is fair.</p>
+        <ul>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Create a class, share its code, and set transparent grading weights</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Enter scores in a gradebook, or bulk-upload a whole class at once</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Get reminders for overdue or ungraded items before deadlines</li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Resolve concerns by comparing proof against the grade history</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how" class="alt">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <div class="kicker">How it works</div>
+      <h2>From first login to a corrected grade.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Sign in once</h3><p>One account for everyone. No role selection and no separate portals.</p></div>
+      <div class="step reveal"><h3>Create or join a class</h3><p>Instructors create a class and share its code. Students join with it, e.g. HCI.</p></div>
+      <div class="step reveal"><h3>Record and review</h3><p>Instructors confirm scores; students see their standing and breakdown right away.</p></div>
+      <div class="step reveal"><h3>Raise and resolve</h3><p>Concerns go in with proof; decisions come back with a reason and a new log entry.</p></div>
+    </div>
+    <div class="devices reveal" aria-label="Works on">
+      <span>📱 Phones</span><span>📲 Tablets</span><span>💻 Laptops</span><span>🖥️ Desktops</span>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIT -->
+<section id="audit" class="audit">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker" style="color:#5eead4">Audit trail</div>
+      <h2>A grade history nobody can quietly rewrite.</h2>
+      <p>Each log entry records who made the change, when, and why, and carries a fingerprint of the entry before it. Change one entry and every link after it breaks.</p>
+      <ul>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Changing an existing grade requires a written reason</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Scores edited outside the log are flagged on verification</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Scored items can&rsquo;t be deleted, and the log is exportable</li>
+      </ul>
+    </div>
+    <div class="chain reveal" aria-hidden="true">
+      <div class="link"><div class="row"><span><b>Midterm Exam</b> · Ashton Notarte</span><span class="tag">Recorded</span></div><div class="meta">null → 60/100 · Maria Santos · Nov 20, 10:42 AM</div><div class="meta">prev <code>9d1c…77e0</code> → <code>5b02e4a1f7</code></div></div>
+      <div class="link"><div class="row"><span><b>Midterm Exam</b> · Ashton Notarte</span><span class="tag fix">Corrected</span></div><div class="meta">60 → 85/100 · Maria Santos · Dec 2, 12:40 AM · “Typo when encoding”</div><div class="meta">prev <code>5b02e4a1f7</code> → <code>a3f9c2e81b</code></div></div>
+      <div class="link bad"><div class="row"><span><b>Quiz 3</b> · stored score ≠ last entry</span><span class="tag">Tampering detected</span></div><div class="meta">Stored 20 but the last logged value is 15. No log entry explains it.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section>
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2>See your standing. Show your work.</h2>
+      <p>Create an account, then create a class to teach it or join one with a code. Try the demo class code <b style="letter-spacing:.14em">H7K2QM</b>.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" href="login.html#signup">Create an account</a>
+        <a class="btn btn-line btn-lg" href="login.html">Sign in</a>
+      </div>
+    </div>
+    <div class="reveal" style="text-align:center;margin-top:3rem">
+      <div class="kicker">The team</div>
+      <p style="color:var(--muted)">BSIT 3A · Human-Computer Interaction</p>
+      <div class="team"><span>Ashton Jhuroid R. Notarte</span><span>Eunice Faith D. Godin</span><span>Elaiza Mae B. Flores</span><span>Alexander Roel P. Resula</span><span>En Jean J. Sinangote</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.svg" alt=""/>TRACE</a>
+    <p class="small">TRACE — Transparent Recording and Academic Credential Engine. A student project prototype; the demo stores data in your browser only.</p>
+    <p>&copy; 2026 TRACE · <a href="login.html">Sign in</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var nav = document.getElementById('nav'), btn = document.getElementById('menu-btn');
+  function onScroll() { nav.classList.toggle('solid', window.scrollY > 24); }
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+  btn.addEventListener('click', function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
+  nav.querySelectorAll('.nav-links a').forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }); });
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+  els.forEach(function (e) { io.observe(e); });
+})();
+</script>
+</body>
+</html>

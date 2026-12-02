@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TRACE — Portal</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg"/>
+  <script>try { if (localStorage.getItem('trace_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}</script>
+  <link rel="stylesheet" href="trace.css"/>
+</head>
+<body>
+  <div id="shell"></div>
+  <div class="toast-wrap" id="toasts" aria-live="polite"></div>
+  <noscript><p style="padding:2rem">TRACE needs JavaScript to run.</p></noscript>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
