@@ -5,9 +5,9 @@
 (function () {
   'use strict';
   var T = window.TRACE;
-  T.load();
-  var user = T.currentUser();
-  if (!user) { location.replace('login.html'); return; }
+  var user = null;
+  var ready = false;   // true once the first snapshot has loaded from the server
+  T.onSessionExpired = function () { location.replace('login.html?expired=1'); };
 
   var state = {
     pending: {},       // classId -> { "assessmentId|studentId": {assessmentId, studentId, value} }
@@ -391,14 +391,12 @@
       (e.action !== 'setup' && e.reason ? '<div class="tl-reason">Reason: ' + esc(e.reason) + '</div>' : '') + '</li>';
   }
 
+  /** The server recomputes the whole hash chain on every load; here we only narrow it to one class. */
   function integrity(classId) {
     var v = T.verify();
-    var db = T.db();
     var probs = v.problems.filter(function (p) {
       if (!classId || p.type === 'chain' || p.type === 'head' || p.type === 'order') return true;
-      if (p.type === 'hash') { var le = db.log[p.n - 1]; return le && le.classId === classId; }
-      if (p.type === 'unlogged') { var a = T.assessmentById(p.assessmentId); return a && a.classId === classId; }
-      return true;
+      return p.classId === classId;
     });
     return { ok: probs.length === 0, checked: v.checked, head: v.head, problems: probs };
   }
@@ -429,8 +427,8 @@
       '<div class="concern-body">' + esc(c.reason) + '</div>';
     if (c.proof) {
       h += c.proof.type && c.proof.type.indexOf('image/') === 0
-        ? '<img class="proof-img" alt="Proof: ' + esc(c.proof.name) + '" src="' + esc(c.proof.data) + '" data-action="view-proof" data-id="' + c.id + '"/>'
-        : '<a class="proof-file" href="' + esc(c.proof.data) + '" download="' + esc(c.proof.name) + '">' + ic('file', 15) + ' ' + esc(c.proof.name) + '</a>';
+        ? '<img class="proof-img" alt="Proof: ' + esc(c.proof.name) + '" src="' + esc(c.proof.url) + '" data-action="view-proof" data-id="' + c.id + '"/>'
+        : '<a class="proof-file" href="' + esc(c.proof.url) + '" download="' + esc(c.proof.name) + '">' + ic('file', 15) + ' ' + esc(c.proof.name) + '</a>';
     }
     if (c.decision) {
       h += '<div class="concern-decision ' + c.decision.outcome + '"><b>' + (c.decision.outcome === 'approved' ? 'Approved by ' : 'Reviewed by ') + esc(c.decision.byName) + '</b> · ' + esc(fmtDT(c.decision.at)) + '<br/>' +
@@ -742,6 +740,7 @@
 
   function viewSettings() {
     var dark = getTheme() === 'dark';
+    var demo = !!T.config().demo;
     var teaches = T.myClasses(user.id).teaching.length;
     return '<div class="page-title">Settings</div><div class="page-sub">Your profile, appearance and security.</div><div class="grid-2">' +
       '<div><div class="panel"><div class="panel-title">Profile</div><form data-form="profile"><div class="field"><label for="pf-name">Full name</label><input class="input" id="pf-name" value="' + esc(user.name) + '"/></div>' +
@@ -750,10 +749,10 @@
       '<div class="panel"><div class="panel-title">Change password</div><form data-form="password"><div class="field"><label for="pw-old">Current password</label><input class="input" type="password" id="pw-old" autocomplete="current-password"/></div>' +
       '<div class="field-row"><div class="field"><label for="pw-new">New password</label><input class="input" type="password" id="pw-new" autocomplete="new-password"/></div><div class="field"><label for="pw-new2">Confirm</label><input class="input" type="password" id="pw-new2" autocomplete="new-password"/></div></div>' +
       '<button class="btn btn-primary" type="submit">Update password</button><div class="form-msg err" role="alert"></div></form></div></div>' +
-      '<div><div class="panel"><div class="panel-title">' + ic('shield') + ' Audit log &amp; demo tools</div><p class="small muted" style="margin-bottom:.8rem">TRACE chains every grade entry together. Try breaking it: silently change a score behind the log\'s back, then verify.</p>' +
+      '<div><div class="panel"><div class="panel-title">' + ic('shield') + ' Audit log' + (demo ? ' &amp; demo tools' : '') + '</div><p class="small muted" style="margin-bottom:.8rem">TRACE chains every grade entry together, and the server re-checks the whole chain every time you open the app.' + (demo ? ' Try breaking it: silently change a score behind the log\'s back, then verify.' : '') + '</p>' +
       '<div style="display:flex;gap:.5rem;flex-wrap:wrap"><button type="button" class="btn btn-ghost" data-action="verify-modal">Verify audit log</button>' +
-      '<button type="button" class="btn btn-ghost" data-action="tamper"' + (teaches ? '' : ' disabled title="Create or teach a class with scores first"') + '>Simulate tampering</button></div></div>' +
-      '<div class="panel"><div class="panel-title">Demo data</div><p class="small muted" style="margin-bottom:.8rem">This demo stores everything in this browser only. Reset restores the sample classes and removes any accounts or classes you created.</p><button type="button" class="btn btn-danger" data-action="reset-demo">Reset demo data</button></div>' +
+      (demo ? '<button type="button" class="btn btn-ghost" data-action="tamper"' + (teaches ? '' : ' disabled title="Create or teach a class with scores first"') + '>Simulate tampering</button>' : '') + '</div></div>' +
+      (demo ? '<div class="panel"><div class="panel-title">Demo data</div><p class="small muted" style="margin-bottom:.8rem">This server is in demo mode. Reset wipes <b>every</b> account, class and grade on it and restores the sample data.</p><button type="button" class="btn btn-danger" data-action="reset-demo">Reset demo data</button></div>' : '') +
       '<div class="panel"><div class="panel-title">About TRACE</div><p class="small muted"><b>T</b>ransparent <b>R</b>ecording and <b>A</b>cademic <b>C</b>redential <b>E</b>ngine. A grade management system where students always see their standing and instructors can prove every grade is fair and traceable.</p></div></div></div>';
   }
 
@@ -770,7 +769,7 @@
     'logout': function () {
       openModal('<h3>Log out?</h3><p class="sub">Are you sure you want to log out of TRACE?</p><div class="modal-actions"><button type="button" class="btn btn-primary" data-action="logout-yes">Yes</button><button type="button" class="btn btn-ghost" data-action="close-modal">No</button></div>', 'small');
     },
-    'logout-yes': function () { T.clearSession(); location.replace('login.html'); },
+    'logout-yes': function () { return T.logout().then(function () { location.replace('login.html'); }); },
     'toggle-add': function (el) {
       var p = $('#add-panel'); var open = p.classList.toggle('open'); el.setAttribute('aria-expanded', open);
       if (open) setTimeout(function () { var i = $('#join-code'); if (i) i.focus(); }, 20);
@@ -788,7 +787,9 @@
       var cls = T.classById(el.dataset.class);
       openModal('<h3>Leave ' + esc(cls.code) + '?</h3><p class="sub">You will lose access to your grades here. Your past entries stay in the audit log. You can rejoin with the class code.</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-danger" data-action="leave-yes" data-class="' + cls.id + '">Leave class</button></div>', 'small');
     },
-    'leave-yes': function (el) { T.leaveClass(user.id, el.dataset.class); closeModal(); toast('You left the class.'); go('#/classes'); },
+    'leave-yes': function (el) {
+      return T.leaveClass(el.dataset.class).then(function () { closeModal(); toast('You left the class.'); go('#/classes'); });
+    },
     'item-history': function (el) {
       var a = T.assessmentById(el.dataset.a), cls = T.classById(a.classId);
       var list = T.logFor({ classId: cls.id, studentId: user.id, assessmentId: a.id });
@@ -797,17 +798,19 @@
     'new-concern': function (el) { openConcernModal(el.dataset.class, el.dataset.assessment); },
     'view-proof': function (el) {
       var c = T.concernById(el.dataset.id);
-      openModal('<h3>Proof</h3><p class="sub">' + esc(c.proof.name) + '</p><img alt="Proof" style="width:100%;border-radius:10px;border:1px solid var(--border)" src="' + esc(c.proof.data) + '"/>', 'wide');
+      openModal('<h3>Proof</h3><p class="sub">' + esc(c.proof.name) + '</p><img alt="Proof" style="width:100%;border-radius:10px;border:1px solid var(--border)" src="' + esc(c.proof.url) + '"/>', 'wide');
     },
     'decide': function (el) {
       var box = el.closest('[data-decide]'), id = box.dataset.decide;
       var out = ($('input[name="out-' + id + '"]:checked', box) || {}).value;
-      try {
-        if (!out) throw Object.assign(new Error('Choose approve or keep score.'), { userFacing: true });
-        T.decideConcern(user.id, id, { outcome: out, reason: $('[data-f=reason]', box).value, newValue: $('[data-f=newValue]', box).value });
+      var m = $('.form-msg', box);
+      m.textContent = '';
+      if (!out) { m.textContent = 'Choose approve or keep score.'; return; }
+      el.disabled = true;
+      return T.decideConcern(id, { outcome: out, reason: $('[data-f=reason]', box).value, newValue: $('[data-f=newValue]', box).value }).then(function () {
         toast(out === 'approved' ? 'Grade corrected and logged. The student was notified.' : 'Decision recorded. The student was notified.', 'ok');
         render();
-      } catch (e) { var m = $('.form-msg', box); m.textContent = userMsg(e); }
+      }, function (e) { el.disabled = false; m.textContent = userMsg(e); });
     },
     'add-item': function (el) {
       var cls = T.classById(el.dataset.class);
@@ -817,7 +820,7 @@
         '<div class="field-row"><div class="field"><label for="ai-max">Maximum points</label><input class="input" id="ai-max" inputmode="decimal" placeholder="e.g. 50"/></div><div class="field"><label for="ai-due">Due date (optional)</label><input class="input" id="ai-due" type="date"/></div></div>' +
         '<div class="form-msg err" role="alert"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="submit" class="btn btn-primary">Add item</button></div></form>');
     },
-    'del-item': function (el) { T.removeAssessment(user.id, el.dataset.class, el.dataset.a); toast('Item removed.'); render(); },
+    'del-item': function (el) { return T.removeAssessment(el.dataset.class, el.dataset.a).then(function () { toast('Item removed.'); render(); }); },
     'gb-discard': function () { state.pending[state.currentClass] = {}; render(); },
     'gb-confirm': function () {
       var cls = T.classById(state.currentClass), pend = state.pending[cls.id] || {}, keys = Object.keys(pend);
@@ -865,71 +868,82 @@
       });
       download(cls.code.replace(/\W+/g, '_') + '_audit_log.csv', lines.join('\n'));
     },
-    'verify': function () { var v = integrity(state.currentClass); toast(v.ok ? 'Audit log verified: no tampering detected.' : 'Tampering detected. See the details above.', v.ok ? 'ok' : 'err'); render(); },
+    'verify': function () {
+      return T.refresh().then(function () {
+        var v = integrity(state.currentClass);
+        toast(v.ok ? 'Audit log verified: no tampering detected.' : 'Tampering detected. See the details above.', v.ok ? 'ok' : 'err');
+        render();
+      });
+    },
     'verify-modal': function () {
-      var v = integrity(null);
-      openModal('<h3>Audit log check</h3><p class="sub">Recomputes every fingerprint and compares stored scores with the log.</p>' + integrityBanner(null, false) + '<div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-modal">Close</button></div>');
-      if (v.ok) toast('Verified ' + v.checked + ' entries.', 'ok');
+      return T.refresh().then(function () {
+        var v = integrity(null);
+        openModal('<h3>Audit log check</h3><p class="sub">The server recomputed every fingerprint and compared stored scores with the log.</p>' + integrityBanner(null, false) + '<div class="modal-actions"><button type="button" class="btn btn-primary" data-action="close-modal">Close</button></div>');
+        if (v.ok) toast('Verified ' + v.checked + ' entries.', 'ok');
+      });
     },
     'tamper': function () {
-      var r = T.simulateTamper(user.id);
-      toast('Changed "' + r.title + '" from ' + r.from + ' to ' + r.to + ' without logging it. Now verify the log.', 'err');
-      actions['verify-modal']();
+      return T.simulateTamper().then(function (r) {
+        toast('Changed "' + r.title + '" from ' + r.from + ' to ' + r.to + ' without logging it. Now verify the log.', 'err');
+        return actions['verify-modal']();
+      });
     },
     'reset-demo': function () {
-      openModal('<h3>Reset demo data?</h3><p class="sub">This restores the sample classes and removes accounts, classes and grades you added in this browser. You will be signed out.</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-danger" data-action="reset-yes">Reset</button></div>', 'small');
+      openModal('<h3>Reset demo data?</h3><p class="sub">This wipes every account, class and grade on this demo server and restores the sample data. You will be signed out.</p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-danger" data-action="reset-yes">Reset</button></div>', 'small');
     },
-    'reset-yes': function () { T.resetDemo(); T.clearSession(); location.replace('login.html'); },
-    'read-all': function () { T.markRead(user.id); render(); },
-    'open-notif': function (el) { T.markRead(user.id, el.dataset.id); var l = el.dataset.link; if (l) go(l); else render(); },
+    'reset-yes': function () { return T.resetDemo().then(function () { location.replace('login.html'); }); },
+    'read-all': function () { return T.markRead().then(render); },
+    'open-notif': function (el) {
+      var l = el.dataset.link;
+      return T.markRead(el.dataset.id).then(function () { if (l) go(l); else render(); });
+    },
     'setup-add': function () { var d = state.setupDraft[state.currentClass]; d.comps.push({ id: '', name: 'New component', weight: 0 }); render(); },
     'setup-del': function (el) { var d = state.setupDraft[state.currentClass]; d.comps.splice(Number(el.dataset.i), 1); render(); },
     'setup-reset': function () { delete state.setupDraft[state.currentClass]; render(); },
     'setup-save': function () {
       var d = state.setupDraft[state.currentClass];
-      T.updateSetup(user.id, state.currentClass, { components: d.comps, passing: d.passing });
-      delete state.setupDraft[state.currentClass];
-      toast('Grading setup saved and logged. Students were notified.', 'ok'); render();
+      var classId = state.currentClass;
+      return T.updateSetup(classId, { components: d.comps, passing: d.passing }).then(function () {
+        delete state.setupDraft[classId];
+        toast('Grading setup saved and logged. Students were notified.', 'ok'); render();
+      });
     }
   };
 
   var forms = {
     join: function (f) {
-      try { var cls = T.joinClass(user.id, $('#join-code').value); toast('Joined ' + cls.code + '.', 'ok'); go('#/class/' + cls.id); }
-      catch (e) { showFormErr(f, userMsg(e)); }
+      return T.joinClass($('#join-code').value).then(function (cls) { toast('Joined ' + cls.code + '.', 'ok'); go('#/class/' + cls.id); }, function (e) { showFormErr(f, userMsg(e)); });
     },
     create: function (f) {
-      try { var cls = T.createClass(user.id, { code: $('#cc-code').value, title: $('#cc-title').value, section: $('#cc-section').value }); toast(cls.code + ' created. Class code: ' + cls.joinCode, 'ok'); go('#/class/' + cls.id + '/setup'); }
-      catch (e) { showFormErr(f, userMsg(e)); }
+      return T.createClass({ code: $('#cc-code').value, title: $('#cc-title').value, section: $('#cc-section').value }).then(function (cls) {
+        toast(cls.code + ' created. Class code: ' + cls.joinCode, 'ok'); go('#/class/' + cls.id + '/setup');
+      }, function (e) { showFormErr(f, userMsg(e)); });
     },
     profile: function (f) {
-      try { T.updateProfile(user.id, { name: $('#pf-name').value }); user = T.currentUser(); toast('Profile saved.', 'ok'); render(); }
-      catch (e) { showFormErr(f, userMsg(e)); }
+      return T.updateProfile($('#pf-name').value).then(function () { user = T.currentUser(); toast('Profile saved.', 'ok'); render(); }, function (e) { showFormErr(f, userMsg(e)); });
     },
     password: function (f) {
-      try {
-        if ($('#pw-new').value !== $('#pw-new2').value) throw Object.assign(new Error('New passwords do not match.'), { userFacing: true });
-        T.changePassword(user.id, $('#pw-old').value, $('#pw-new').value);
+      if ($('#pw-new').value !== $('#pw-new2').value) { showFormErr(f, 'New passwords do not match.'); return; }
+      return T.changePassword($('#pw-old').value, $('#pw-new').value).then(function () {
         $('#pw-old').value = $('#pw-new').value = $('#pw-new2').value = ''; toast('Password updated.', 'ok');
-      } catch (e) { showFormErr(f, userMsg(e)); }
+      }, function (e) { showFormErr(f, userMsg(e)); });
     },
     concern: function (f) {
       var wait = state.proofPromise || Promise.resolve(null);
-      wait.then(function (proof) {
-        try {
-          T.submitConcern(user.id, { classId: $('#cn-class').value, assessmentId: $('#cn-item').value, reason: $('#cn-reason').value, proof: proof });
-          var cls = T.classById($('#cn-class').value), t = T.userById(cls.teacherId);
+      return wait.then(function (proof) {
+        var classId = $('#cn-class').value;
+        return T.submitConcern({ classId: classId, assessmentId: $('#cn-item').value, reason: $('#cn-reason').value, proof: proof }).then(function () {
+          var cls = T.classById(classId), t = T.userById(cls.teacherId);
           $('.modal', modalEl).innerHTML = '<div style="text-align:center;padding:.6rem 0"><div class="saved-burst">' + ic('check', 30) + '</div><h3 style="padding:0">Concern sent!</h3><p class="sub" style="margin:.3rem 0 1rem">' + esc(t.name) + ' was notified. You will get a notification with the decision, and any correction will appear in your grade history.</p><button type="button" class="btn btn-primary" data-action="close-modal">Done</button></div>';
           render();
-        } catch (e) { showFormErr(f, userMsg(e)); }
-      });
+        });
+      }).then(null, function (e) { showFormErr(f, userMsg(e)); });
     },
     'add-item': function (f) {
-      try {
-        var due = $('#ai-due').value ? new Date($('#ai-due').value + 'T23:59:00').getTime() : null;
-        T.addAssessment(user.id, f.dataset.class, { componentId: $('#ai-comp').value, title: $('#ai-title').value, max: String($('#ai-max').value).replace(',', '.'), due: due });
+      var due = $('#ai-due').value ? new Date($('#ai-due').value + 'T23:59:00').getTime() : null;
+      return T.addAssessment(f.dataset.class, { componentId: $('#ai-comp').value, title: $('#ai-title').value, max: String($('#ai-max').value).replace(',', '.'), due: due }).then(function () {
         closeModal(); toast('Item added.', 'ok'); render();
-      } catch (e) { showFormErr(f, userMsg(e)); }
+      }, function (e) { showFormErr(f, userMsg(e)); });
     },
     bulk: function (f) {
       try {
@@ -945,12 +959,13 @@
         var p = pend[k], own = $('[data-reason-key="' + k + '"]', f);
         return { assessmentId: p.assessmentId, studentId: p.studentId, value: p.value, reason: (own && own.value.trim()) || shared };
       });
-      try {
-        var res = T.saveScores(user.id, cls.id, changes);
+      var btn = $('button[type=submit]', f);
+      if (btn) btn.disabled = true;
+      return T.saveScores(cls.id, changes).then(function (res) {
         state.pending[cls.id] = {};
         $('.modal', modalEl).innerHTML = '<div style="text-align:center;padding:.6rem 0"><div class="saved-burst">' + ic('check', 30) + '</div><h3 style="padding:0">Records saved!</h3><p class="sub" style="margin:.3rem 0 1rem">' + res.saved + ' grade' + (res.saved === 1 ? '' : 's') + ' written to the audit log. Students were notified.</p><button type="button" class="btn btn-primary" data-action="close-modal">Done</button></div>';
         render();
-      } catch (e) { showFormErr(f, userMsg(e)); }
+      }, function (e) { if (btn) btn.disabled = false; showFormErr(f, userMsg(e)); });
     }
   };
 
@@ -962,7 +977,10 @@
     var fn = actions[el.dataset.action];
     if (!fn) return;
     if (el.tagName !== 'INPUT') e.preventDefault();
-    try { fn(el, e); } catch (err) { toast(userMsg(err), 'err'); }
+    try {
+      var r = fn(el, e);
+      if (r && typeof r.then === 'function') r.then(null, function (err) { toast(userMsg(err), 'err'); });
+    } catch (err) { toast(userMsg(err), 'err'); }
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
@@ -985,7 +1003,9 @@
     var f = e.target.closest('form[data-form]'); if (!f) return;
     e.preventDefault();
     var m = $('.form-msg', f); if (m) m.textContent = '';
-    var fn = forms[f.dataset.form]; if (fn) fn(f);
+    var fn = forms[f.dataset.form]; if (!fn) return;
+    var r = fn(f);
+    if (r && typeof r.then === 'function') r.then(null, function (err) { showFormErr(f, userMsg(err)); });
   });
 
   /* ───────────────────────────── render ───────────────────────────── */
@@ -1011,6 +1031,32 @@
     if (key !== lastRouteKey) window.scrollTo(0, 0); else window.scrollTo(0, y);
     lastRouteKey = key;
   }
-  window.addEventListener('hashchange', render);
-  if (!location.hash) location.hash = '#/dashboard'; else render();
+  window.addEventListener('hashchange', function () { if (ready) render(); });
+
+  // Pick up new notifications and grades when the tab regains focus (never while typing or in a dialog).
+  var lastSync = Date.now();
+  function resync() {
+    if (!ready || document.hidden || modalEl || Date.now() - lastSync < 20000) return;
+    var ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    lastSync = Date.now();
+    T.refresh().then(render, function () { /* offline: keep what is on screen */ });
+  }
+  window.addEventListener('focus', resync);
+  document.addEventListener('visibilitychange', resync);
+
+  function showStartupError(e) {
+    var shell = $('#shell');
+    shell.innerHTML = '<div class="empty-state" style="margin:4rem auto;max-width:520px"><b>TRACE could not load</b>' + esc(e && e.userFacing ? e.message : 'Something went wrong. Please try again.') + '<br/><button type="button" class="btn btn-primary" onclick="location.reload()">Try again</button></div>';
+  }
+
+  T.init().then(function () {
+    user = T.currentUser();
+    if (!user) { location.replace('login.html'); return; }
+    ready = true;
+    if (!location.hash) location.hash = '#/dashboard'; else render();
+  }, function (e) {
+    if (e && e.status === 401) return;   // onSessionExpired already redirected
+    showStartupError(e);
+  });
 })();

@@ -112,7 +112,7 @@
       <div class="row2">
         <div class="field">
           <label for="up-pw">Password</label>
-          <input id="up-pw" name="new-password" type="password" autocomplete="new-password" required/>
+          <input id="up-pw" name="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required/>
         </div>
         <div class="field">
           <label for="up-pw2">Confirm password</label>
@@ -123,7 +123,7 @@
       <div class="error" id="err-up" role="alert"></div>
     </form>
 
-    <div class="demo">
+    <div class="demo" hidden>
       <p>Just exploring? Try a demo account (password <b style="color:#99f6e4">trace123</b>)</p>
       <div class="demo-btns">
         <button type="button" data-demo="ashton.notarte@ctu.edu.ph">Student<small>Ashton Notarte</small></button>

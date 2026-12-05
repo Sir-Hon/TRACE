@@ -1,0 +1,9 @@
+.git
+.gitignore
+node_modules
+tests
+*.md
+docker-compose.yml
+api/config.local.php
+.env
+.env.*

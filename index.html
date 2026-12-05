@@ -38,7 +38,7 @@
         <a class="btn btn-primary btn-lg" href="login.html#signup">Create an account</a>
         <a class="btn btn-line btn-lg" href="login.html">Sign in</a>
       </div>
-      <p class="hero-note">Just looking? Open the portal as a <a href="login.html?demo=student">demo student</a> or a <a href="login.html?demo=instructor">demo instructor</a>.</p>
+      <p class="hero-note" data-demo hidden>Just looking? Open the portal as a <a href="login.html?demo=student">demo student</a> or a <a href="login.html?demo=instructor">demo instructor</a>.</p>
     </div>
 
     <div class="mockwrap" aria-hidden="true">
@@ -175,7 +175,7 @@
   <div class="wrap">
     <div class="cta reveal">
       <h2>See your standing. Show your work.</h2>
-      <p>Create an account, then create a class to teach it or join one with a code. Try the demo class code <b style="letter-spacing:.14em">H7K2QM</b>.</p>
+      <p>Create an account, then create a class to teach it or join one with a code.<span data-demo hidden> Try the demo class code <b style="letter-spacing:.14em">H7K2QM</b>.</span></p>
       <div class="cta-row">
         <a class="btn btn-primary btn-lg" href="login.html#signup">Create an account</a>
         <a class="btn btn-line btn-lg" href="login.html">Sign in</a>
@@ -193,7 +193,7 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="#top"><img src="logo.svg" alt=""/>TRACE</a>
-    <p class="small">TRACE — Transparent Recording and Academic Credential Engine. A student project prototype; the demo stores data in your browser only.</p>
+    <p class="small">TRACE — Transparent Recording and Academic Credential Engine. A BSIT 3A student project. Grades and the audit log are kept on the server.</p>
     <p>&copy; 2026 TRACE · <a href="login.html">Sign in</a></p>
   </div>
 </footer>
@@ -210,6 +210,13 @@
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
   els.forEach(function (e) { io.observe(e); });
 })();
+// Demo shortcuts only exist when the server runs with TRACE_DEMO=1.
+fetch('api/auth.php?action=me', { credentials: 'same-origin' })
+  .then(function (r) { return r.json(); })
+  .then(function (d) {
+    if (d && d.demo) document.querySelectorAll('[data-demo]').forEach(function (el) { el.hidden = false; });
+  })
+  .catch(function () {});
 </script>
 </body>
 </html>

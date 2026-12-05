@@ -1,0 +1,24 @@
+Options -Indexes
+DirectoryIndex index.html
+
+# Only the pages, assets and api/*.php endpoints are public. Everything else is refused,
+# so the database schema, scripts, server libraries and configuration are never downloadable.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(scripts|tests|docker|api/lib|\.git)(/|$) - [F,L]
+  RewriteRule ^api/config(\.local)?\.php$ - [F,L]
+  RewriteRule ^(schema\.sql|Dockerfile|docker-compose\.yml|README\.md|\.env.*|\.gitignore|\.gitattributes|\.dockerignore|render\.yaml)$ - [F,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "same-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always setifempty Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set Strict-Transport-Security "max-age=15552000" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
+  # Always re-check pages and scripts so a deploy takes effect immediately.
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

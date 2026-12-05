@@ -1,0 +1,38 @@
+# Local development: PHP + Apache on http://localhost:8080 and a MySQL 8 database.
+#   docker compose up --build
+# Demo mode is ON here (sample accounts, tamper/reset tools). Do not copy that setting to production.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: trace_db
+      MYSQL_USER: trace
+      MYSQL_PASSWORD: trace_dev_password
+      MYSQL_ROOT_PASSWORD: root_dev_password
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot_dev_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: trace_db
+      DB_USER: trace
+      DB_PASS: trace_dev_password
+      TRACE_DEMO: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./:/var/www/html:ro
+
+volumes:
+  dbdata:
